@@ -36,7 +36,7 @@ const apiKeySchema = z.strictObject({
   expires_in_days: z.union([z.literal(30), z.literal(90), z.literal(365), z.null()]),
 });
 const subscriptionSchema = z.strictObject({
-  url: z.url({ protocol: /^https$/ }).max(500),
+  url: z.url().max(500),
   events: z
     .array(z.enum(['order.*', 'menu.*']))
     .min(1)

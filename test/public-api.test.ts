@@ -208,7 +208,10 @@ describe('outgoing webhooks', () => {
   it('refuses an address inside, one without https, a repeated event, a feature that is off and too many', async () => {
     t.sender.isAllowed.mockResolvedValueOnce(false);
     expect((await post('/webhook-subscriptions', URL_INPUT)).body.error.code).toBe('url_not_allowed');
-    expect((await post('/webhook-subscriptions', { ...URL_INPUT, url: 'http://a.example.com' })).status).toBe(400);
+    t.sender.isAllowed.mockResolvedValueOnce(false);
+    expect((await post('/webhook-subscriptions', { ...URL_INPUT, url: 'http://a.example.com' })).status).toBe(422);
+    expect(t.sender.isAllowed).toHaveBeenLastCalledWith('http://a.example.com');
+    expect((await post('/webhook-subscriptions', { ...URL_INPUT, url: 'example' })).status).toBe(400);
     expect((await post('/webhook-subscriptions', { ...URL_INPUT, events: ['order.*', 'order.*'] })).status).toBe(400);
     t.flags.off.add('channels.public_api');
     expect((await post('/webhook-subscriptions', URL_INPUT)).status).toBe(409);
