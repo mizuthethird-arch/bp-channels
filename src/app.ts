@@ -8,7 +8,7 @@ export interface AppDeps extends RouteDeps {
   logger: Logger;
   broker: Broker;
   pool: DbPool;
-  trustProxy?: number | string[];
+  trustProxy: number | string[];
 }
 
 /** Builds bp-channels: the health routes of service-kit (/readyz checks MySQL and RabbitMQ) and its own routes. */
@@ -16,7 +16,7 @@ export function buildApp(deps: AppDeps): Express {
   return createService({
     serviceName: deps.serviceName,
     logger: deps.logger,
-    ...(deps.trustProxy === undefined ? {} : { trustProxy: deps.trustProxy }),
+    trustProxy: deps.trustProxy,
     ping: () => pingDb(deps.pool),
     pingBroker: () => pingBroker(deps.broker),
     routes: (app) => {

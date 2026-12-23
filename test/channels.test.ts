@@ -88,6 +88,28 @@ describe('connecting a channel', () => {
     expect((await t.channels.access('glovo'))?.key).toBe(CHANNEL_KEY);
   });
 
+  it('names a dish with one size without the size', async () => {
+    t.readMenu.mockResolvedValue([{ ...PULPO, variants: [variant('v1', 'Única', 1000)] }]);
+    await connect();
+    await push();
+    expect(t.provider.putMenu.mock.calls[0]?.[2]).toMatchObject([{ external_id: 'v1', name: 'Pulpo' }]);
+  });
+
+  it('answers the channels to the panel and refuses a change without an Origin', async () => {
+    const list = await request(t.app).get('/api/v1/channels').set(manager);
+    expect(list.status).toBe(200);
+    expect(list.body.items).toHaveLength(3);
+    const withoutOrigin = { ...manager };
+    delete withoutOrigin['Origin'];
+    const refused = await request(t.app).put('/api/v1/channels/glovo').set(withoutOrigin).send(INPUT);
+    expect(refused.status).toBe(403);
+  });
+
+  it('works for a session without a staff id or a name', async () => {
+    const plain = await identity.headers(['integrations.manage'], {});
+    expect((await request(t.app).put('/api/v1/channels/glovo').set(plain).send(INPUT)).status).toBe(200);
+  });
+
   it('refuses a wrong body, an unknown channel, a missing CSRF token and a feature that is off', async () => {
     expect((await connect('glovo', { ...INPUT, commission_pct: 61 })).status).toBe(400);
     expect((await connect('other')).status).toBe(404);

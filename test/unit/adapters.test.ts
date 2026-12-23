@@ -97,6 +97,11 @@ describe('webhook sender', () => {
     expect(seen).toEqual(['POST /hook yes']);
   });
 
+  it('fails when an https address refuses the connection', async () => {
+    const testOrigin = 'https://127.0.0.1:1';
+    await expect(createWebhookSender({ testOrigin }).post(testOrigin, {}, '{}')).rejects.toThrow('ECONNREFUSED');
+  });
+
   it('gives up when the address does not answer in time', async () => {
     const server = createServer(() => undefined);
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));

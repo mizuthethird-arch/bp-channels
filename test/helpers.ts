@@ -79,8 +79,8 @@ export async function startIdentity() {
       denylist: { has: () => Promise.resolve(false) },
     }),
     /** The headers of a signed in staff member that sends a change from the panel. */
-    async headers(permissions: string[]) {
-      const claims = { venue_id: VENUE_ID, role: 'staff', permissions, stf: STAFF_ID, name: 'Uxía Test' };
+    async headers(permissions: string[], person: object = { stf: STAFF_ID, name: 'Uxía Test' }) {
+      const claims = { venue_id: VENUE_ID, role: 'staff', permissions, ...person };
       const token = await new SignJWT(claims)
         .setProtectedHeader({ alg: 'ES256', kid: 'k1' })
         .setIssuer(ISSUER)

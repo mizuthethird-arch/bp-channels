@@ -114,6 +114,8 @@ describe('WhatsApp conversations', () => {
     await message('Hola');
     await order('o2', '8', '699999999');
     await message('Hola', undefined, '34699999999');
+    await t.whatsapp.forgetCustomer(tx, 'unknown', []);
+    expect(await threads()).toHaveLength(2);
     await t.whatsapp.forgetCustomer(tx, 'c1', []);
     expect(await threads()).toHaveLength(1);
     await t.whatsapp.forgetCustomer(tx, null, ['o2']);
