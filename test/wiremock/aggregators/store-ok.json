@@ -1,0 +1,14 @@
+{
+  "name": "Delivery platforms accept a menu, a sold-out dish, a pause or an order status",
+  "priority": 5,
+  "request": {
+    "method": "ANY",
+    "urlPathPattern": "/aggregators/(glovo|uber-eats|just-eat)/stores/[^/]+/(menu|status|menu/items/[^/]+|orders/[^/]+/status)",
+    "headers": { "Authorization": { "matches": "Bearer .+" } }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "ok": true }
+  }
+}
