@@ -1,0 +1,13 @@
+{
+  "name": "Delivery platforms are down for the store down-store",
+  "priority": 1,
+  "request": {
+    "method": "ANY",
+    "urlPathPattern": "/aggregators/(glovo|uber-eats|just-eat)/stores/down-store/.+"
+  },
+  "response": {
+    "status": 503,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "error": "unavailable" }
+  }
+}
