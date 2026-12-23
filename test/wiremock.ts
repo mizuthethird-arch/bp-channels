@@ -11,11 +11,14 @@ export async function startWiremock(provider: string) {
   const url = `http://${container.getHost()}:${String(container.getMappedPort(8080))}`;
   return {
     url: `${url}/${provider}`,
+    /** The last request the mock got, with the header names in lower case. */
     async lastRequest(): Promise<{ body: string; headers: Record<string, string> }> {
       const answer = (await (await fetch(`${url}/__admin/requests?limit=1`)).json()) as {
         requests: { request: { body: string; headers: Record<string, string> } }[];
       };
-      return (answer.requests[0] as (typeof answer.requests)[number]).request;
+      const { body, headers } = (answer.requests[0] as (typeof answer.requests)[number]).request;
+      const lower = Object.entries(headers).map(([name, value]) => [name.toLowerCase(), value]);
+      return { body, headers: Object.fromEntries(lower) as Record<string, string> };
     },
     stop: () => container.stop(),
   };
