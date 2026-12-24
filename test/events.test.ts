@@ -88,6 +88,10 @@ describe('events', () => {
       order_ids: [],
     });
     expect(await t.whatsapp.list()).toEqual([]);
+    const [replies] = await db.pool.query<RowDataPacket[]>("SELECT payload FROM outbox WHERE type = 'erasure.done'");
+    expect(replies.map((row) => (row['payload'] as { data: object }).data)).toEqual([
+      { request_id: 'r1', service: 'channels' },
+    ]);
   });
 
   it('marks the menu of the channels after a change of the carta', async () => {

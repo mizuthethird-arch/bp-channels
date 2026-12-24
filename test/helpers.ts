@@ -61,7 +61,7 @@ export const PROVIDER_ORDERS = {
   }),
 };
 
-/** A local JWKS server that signs staff tokens shaped like the ones identity issues. */
+/** A local JWKS server that signs staff and service tokens shaped like the ones identity issues. */
 export async function startIdentity() {
   const { privateKey, publicKey } = await generateKeyPair('ES256');
   const jwk = { ...(await exportJWK(publicKey)), kid: 'k1', alg: 'ES256', use: 'sig' };
@@ -91,6 +91,15 @@ export async function startIdentity() {
         .sign(privateKey);
       return { Cookie: `__Host-bp_s_at=${token}; __Host-bp_csrf=${CSRF}`, 'X-CSRF-Token': CSRF, Origin: ORIGIN };
     },
+    signService: (scope: string) =>
+      new SignJWT({ scope })
+        .setProtectedHeader({ alg: 'ES256', kid: 'k1' })
+        .setIssuer(ISSUER)
+        .setAudience('service')
+        .setSubject('customers')
+        .setIssuedAt()
+        .setExpirationTime('10m')
+        .sign(privateKey),
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   };
 }
