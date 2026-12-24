@@ -1,4 +1,4 @@
-import { consume, type Broker, type Consumer, type DbPool } from '@barpraza/service-kit';
+import { consume, createOutbox, type Broker, type Consumer, type DbPool } from '@barpraza/service-kit';
 import type { ChannelsService } from '../application/channels.service.js';
 import type { ExternalOrdersService } from '../application/external-orders.service.js';
 import type { CreatedOrder, WhatsappService } from '../application/whatsapp.service.js';
@@ -26,6 +26,7 @@ interface EventData extends Omit<CreatedOrder, 'number'> {
   product_id: string;
   is_available: boolean;
   order_ids: string[];
+  request_id: string;
 }
 
 /** Follows the orders, the menu and the WhatsApp messages, and queues the outgoing webhooks. */
@@ -79,6 +80,10 @@ export function startEventsConsumer(deps: EventsDeps): Promise<Consumer> {
           break;
         default:
           await whatsapp.forgetCustomer(tx, data.customer_id, data.order_ids);
+          await createOutbox({ producer: 'channels', venueId: event.venue_id }).enqueue(tx, 'erasure.done', {
+            request_id: data.request_id,
+            service: 'channels',
+          });
       }
       if (await isEnabled('channels.public_api')) await webhooks.onEvent(tx, event);
     },
